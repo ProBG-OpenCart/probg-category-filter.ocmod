@@ -1,0 +1,32 @@
+name: Publish v1.0.1
+on:
+  push:
+    branches:
+      - release/v1.0.1
+    paths:
+      - .github/workflows/publish-v1.0.1.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ProBG-OpenCart/probg-category-filter.ocmod
+      RELEASE_COMMIT: 58b958bb6fb293c314601639bb5113e6df80e488
+    steps:
+      - name: Build and verify installation ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/ProBG-OpenCart/probg-category-filter.ocmod.git source
+          cd source
+          git archive --format=zip --output=../probg-category-filter-v1.0.1.ocmod.zip "$RELEASE_COMMIT" install.xml upload
+          cd ..
+          unzip -t probg-category-filter-v1.0.1.ocmod.zip
+      - name: Publish tag and release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.0.1 probg-category-filter-v1.0.1.ocmod.zip --target "$RELEASE_COMMIT" --title "ProBG Category Filter v1.0.1" --notes "Corrected OCMOD search operations for OpenCart 3 category filtering. Install the attached .ocmod.zip through Extensions > Installer, refresh Modifications and clear the Twig cache. Live-store compatibility has not been independently verified."
